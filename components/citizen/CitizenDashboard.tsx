@@ -60,7 +60,7 @@ export function CitizenDashboard() {
     localStorage.setItem(STORAGE_KEY, id);
   };
 
-  const { data, isLoading, isError, error: qErr } = useCitizen(userId);
+  const { data, isLoading, isError, error: qErr, refetch, isFetching } = useCitizen(userId);
   const { data: prices } = useItemPrices();
   const { data: countries } = useCountries();
   const { data: regions } = useRegions();
@@ -166,6 +166,7 @@ export function CitizenDashboard() {
                 vClass={TIER_CLASS[data.user.wealthRank.tier ?? ""]?.split(" ")[0] ?? "text-cyan"}
               />
               <IdStat k="Works" v={data.user.worksCount.toLocaleString()} />
+              <RefreshButton onClick={() => refetch()} busy={isFetching} />
               <IdForm value={input} onChange={setInput} onSubmit={submit} compact />
             </div>
           </div>
@@ -334,6 +335,35 @@ function Chip({ children, className = "" }: { children: React.ReactNode; classNa
     >
       {children}
     </span>
+  );
+}
+
+function RefreshButton({ onClick, busy }: { onClick: () => void; busy: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={busy}
+      aria-label="Refresh citizen data"
+      title="Refresh"
+      className="grid h-8 w-8 place-items-center rounded-[4px] border border-line text-dim transition-colors hover:border-dim hover:text-txt disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden
+        className={`h-4 w-4 ${busy ? "animate-spin" : ""}`}
+      >
+        <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+        <path d="M21 3v5h-5" />
+        <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
+        <path d="M3 21v-5h5" />
+      </svg>
+    </button>
   );
 }
 

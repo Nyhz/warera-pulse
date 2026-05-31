@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { num } from "@/lib/util/format";
-import { BASE, cacheHeaders, gatewayBatch, gatewayHeaders } from "@/lib/gateway";
+import { BASE, gatewayBatch, gatewayHeaders } from "@/lib/gateway";
 
 /**
  * Per-citizen economic snapshot for the Citizen dashboard.
@@ -16,8 +16,16 @@ import { BASE, cacheHeaders, gatewayBatch, gatewayHeaders } from "@/lib/gateway"
  * intentionally NOT included — the client derives money/day from the live 10s
  * snapshot so it stays current without re-fetching this route.
  */
-/** User/company data is per-citizen; refresh window kept modest. */
-const REVALIDATE = 60;
+/**
+ * Upstream gateway throttle: the route's calls to the WarEra gateway are
+ * cached this long per userId via Next's Data Cache, so even if 100 people
+ * load the same citizen the gateway is hit at most once per window.
+ *
+ * The HTTP RESPONSE itself is `no-store` (see GET) — per-user data must not be
+ * shared by Vercel's CDN or browsers, or a citizen would keep seeing a stale
+ * level / company count after they level up or buy a company.
+ */
+const REVALIDATE = 30;
 
 async function query<T>(proc: string, input: unknown): Promise<T | null> {
   const url = `${BASE}/${proc}?input=${encodeURIComponent(JSON.stringify(input))}`;
@@ -170,5 +178,5 @@ export async function GET(
     })),
   };
 
-  return Response.json(payload, { headers: cacheHeaders(REVALIDATE) });
+  return Response.json(payload, { headers: { "cache-control": "no-store" } });
 }

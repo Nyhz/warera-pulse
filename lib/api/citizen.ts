@@ -53,12 +53,17 @@ export function useCitizen(userId?: string) {
     queryKey: ["citizen", userId],
     enabled: !!userId,
     queryFn: async (): Promise<Citizen> => {
-      const res = await fetch(`/api/user/${userId}`);
+      // `no-store` so the browser never serves a stale per-user response — the
+      // upstream gateway is still throttled server-side by the route's Data Cache.
+      const res = await fetch(`/api/user/${userId}`, { cache: "no-store" });
       const json = await res.json();
       if (!res.ok) throw new Error(json?.error ?? `Failed to load ${userId}`);
       return json as Citizen;
     },
-    staleTime: 60_000,
-    refetchInterval: 60_000,
+    staleTime: 30_000,
+    refetchInterval: 30_000,
+    // Per-user dashboard: refetch when the user comes back to the tab (overrides
+    // the global `refetchOnWindowFocus: false` set for the live market panels).
+    refetchOnWindowFocus: true,
   });
 }
