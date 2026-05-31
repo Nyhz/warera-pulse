@@ -112,6 +112,28 @@ export function CitizenDashboard() {
   const growth = netWorth > 0 ? totals.net / netWorth : 0;
   const activeCount = data ? data.companies.filter((c) => !c.disabled).length : 0;
 
+  // Best country in the world for each item the user produces (highest combined
+  // base + specialization bonus). Used to flag companies that would earn more
+  // somewhere else. Cheap: ~180 countries × the user's distinct item codes.
+  const bestByItem = useMemo(() => {
+    const out = new Map<string, { code: string; name: string; totalBonus: number }>();
+    if (!countries) return out;
+    const items = new Set(data?.companies.map((c) => c.itemCode) ?? []);
+    for (const item of items) {
+      let best: { code: string; name: string; totalBonus: number } | null = null;
+      for (const c of countries.values()) {
+        const total =
+          (c.productionBonus ?? 0) +
+          (c.specializedItem === item ? SPECIALIZATION_BONUS : 0);
+        if (!best || total > best.totalBonus) {
+          best = { code: c.code, name: c.name, totalBonus: total };
+        }
+      }
+      if (best) out.set(item, best);
+    }
+    return out;
+  }, [countries, data?.companies]);
+
   return (
     <div className="flex-1 px-4 py-4">
       {!userId ? (
@@ -256,6 +278,7 @@ export function CitizenDashboard() {
                           marketWage={marketWage}
                           region={region}
                           bonus={{ total: base + spec, base, spec }}
+                          bestAlternative={bestByItem.get(c.itemCode)}
                         />
                       );
                     })}
@@ -507,23 +530,56 @@ function BonusTag({
   );
 }
 
+/**
+ * Amber chip surfacing the world-best country for this company's item, shown
+ * when its combined bonus beats the current location. The full delta is in
+ * the hover tooltip so the chip itself stays compact.
+ */
+function RelocateTag({
+  best,
+  current,
+  itemCode,
+}: {
+  best: { code: string; name: string; totalBonus: number };
+  current: number;
+  itemCode: string;
+}) {
+  const gain = best.totalBonus - current;
+  return (
+    <span
+      className="inline-flex cursor-default items-center gap-1 rounded-[2px] border border-amber/40 bg-amber/10 px-1.5 py-px font-semibold text-amber"
+      title={`Better location for ${itemName(itemCode)}: ${best.name} at +${trimDecimal(best.totalBonus)}% (gain +${trimDecimal(gain)}% vs current +${trimDecimal(current)}%)`}
+    >
+      <span aria-hidden>↗</span>
+      <Flag code={best.code.toUpperCase()} className="!h-2 !w-3" />
+      <span>{best.name}</span>
+      <span>+{trimDecimal(best.totalBonus)}%</span>
+    </span>
+  );
+}
+
 function CompanyRow({
   c,
   net,
   marketWage,
   region,
   bonus,
+  bestAlternative,
 }: {
   c: CitizenCompany;
   net: number;
   marketWage: number;
   region?: RegionInfo;
   bonus: { total: number; base: number; spec: number };
+  bestAlternative?: { code: string; name: string; totalBonus: number };
 }) {
   const perWorker = c.workerCount > 0 ? c.wageTotal / c.workerCount : 0;
   // Paying below the market wage is good for the owner.
   const wageGood = marketWage > 0 && perWorker > 0 && perWorker <= marketWage;
   const payback = !c.disabled && net > 0 ? `${Math.round(c.estimatedValue / net)}d` : "—";
+  // Relocate hint: only flag a meaningful improvement (≥1%) to skip near-ties.
+  const gain = bestAlternative ? bestAlternative.totalBonus - bonus.total : 0;
+  const showRelocate = !c.disabled && !!bestAlternative && gain >= 1;
   return (
     <tr className={`text-[12px] ${c.disabled ? "opacity-40" : ""}`}>
       <td className="border-b border-line px-3.5 py-2.5">
@@ -554,6 +610,13 @@ function CompanyRow({
                 total={bonus.total}
                 base={bonus.base}
                 spec={bonus.spec}
+                itemCode={c.itemCode}
+              />
+            ) : null}
+            {showRelocate && bestAlternative ? (
+              <RelocateTag
+                best={bestAlternative}
+                current={bonus.total}
                 itemCode={c.itemCode}
               />
             ) : null}
