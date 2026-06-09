@@ -3,6 +3,8 @@ import { supabase } from "@/lib/supabase";
 import type { Candle } from "@/lib/types";
 import { bucketCandles } from "@/lib/util/ohlc";
 import { cacheHeaders } from "@/lib/gateway";
+import { ECONOMY_CODES } from "@/lib/catalog";
+import { logWarn } from "@/lib/log";
 
 /**
  * Price history for one item as OHLC candles, reconstructed from the ~10-min
@@ -40,6 +42,7 @@ const getCandles = unstable_cache(
     }
 
     // Fallback (function not yet migrated): pull rows and bucket in JS.
+    logWarn("history", `price_candles rpc unavailable (${rpc.error?.message}) — JS fallback`);
     const { data, error } = await supabase
       .from("price_history")
       .select("ts, price")
@@ -62,6 +65,11 @@ const getCandles = unstable_cache(
 
 export async function GET(req: Request, { params }: { params: Promise<{ symbol: string }> }) {
   const { symbol } = await params;
+  // Only known item codes: junk symbols would each mint a new persistent cache
+  // entry AND a DB query per revalidate window — a cheap cost-amplification hole.
+  if (!ECONOMY_CODES.includes(symbol)) {
+    return Response.json({ error: "unknown symbol" }, { status: 404 });
+  }
   const tf = new URL(req.url).searchParams.get("tf") === "month" ? "month" : "week";
   const candles = await getCandles(symbol, tf);
   return Response.json({ candles }, { headers: cacheHeaders(REVALIDATE) });

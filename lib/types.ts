@@ -1,3 +1,7 @@
+/**
+ * UI view types — shapes components render, derived client-side from the wire
+ * payloads. Wire contracts (what our /api routes return) live in lib/api/types.
+ */
 export type Item = {
   symbol: string;
   /** Human-readable name shown under the symbol in the markets rail. */

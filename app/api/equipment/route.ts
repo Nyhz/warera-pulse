@@ -1,5 +1,6 @@
 import { EQUIPMENT_CODES } from "@/lib/catalog";
 import { API2, cacheHeaders, gatewayBatch } from "@/lib/gateway";
+import { logError, logWarn } from "@/lib/log";
 
 /**
  * Average quality for every equipment code (3 weapons + 5×6 armor = 33),
@@ -17,10 +18,12 @@ export async function GET() {
   let arr: unknown[];
   try {
     arr = await gatewayBatch(ENTRIES, REVALIDATE);
-  } catch {
+  } catch (err) {
+    logWarn("equipment", `gateway batch failed (${err instanceof Error ? err.message : err}) — trying api2`);
     try {
       arr = await gatewayBatch(ENTRIES, REVALIDATE, API2);
-    } catch {
+    } catch (err2) {
+      logError("equipment", `api2 fallback also failed: ${err2 instanceof Error ? err2.message : err2}`);
       return Response.json({}, { status: 502 });
     }
   }

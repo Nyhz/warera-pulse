@@ -12,6 +12,8 @@
  * (serves the last value instantly, refreshes in the background).
  */
 import { API2, cacheHeaders, gatewayBatch } from "@/lib/gateway";
+import { logError, logWarn } from "@/lib/log";
+import type { SnapshotPayload } from "@/lib/api/types";
 
 /** Gateway is polled at most once per this window, shared across all clients. */
 const REVALIDATE = 10;
@@ -26,13 +28,8 @@ const PROCS: { proc: string; input: unknown }[] = [
   { proc: "workOffer.getWageStats", input: { energy: 100, production: 100, citizenship: "" } },
 ];
 
-export type Snapshot = {
-  prices: Record<string, number> | null;
-  battles: unknown;
-  events: unknown;
-  ranking: unknown;
-  wage: unknown;
-};
+/** Wire contract shared with the client hook — see lib/api/types.ts. */
+export type Snapshot = SnapshotPayload;
 
 const EMPTY: Snapshot = {
   prices: null,
@@ -178,11 +175,13 @@ export async function GET() {
   let arr: unknown[] | null = null;
   try {
     arr = await gatewayBatch(PROCS, REVALIDATE);
-  } catch {
+  } catch (err) {
     // If the keyed gateway batch fails outright, fall back to public api2.
+    logWarn("snapshot", `gateway batch failed (${err instanceof Error ? err.message : err}) — trying api2`);
     try {
       arr = await gatewayBatch(PROCS, REVALIDATE, API2);
-    } catch {
+    } catch (err2) {
+      logError("snapshot", `api2 fallback also failed: ${err2 instanceof Error ? err2.message : err2}`);
       arr = null;
     }
   }

@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { env } from "@/lib/env";
 
 /**
  * Server-only Supabase client (service role). Used by the price-history
@@ -8,10 +9,9 @@ import { createClient } from "@supabase/supabase-js";
  * Never import this from a Client Component — the service key must stay
  * server-side.
  */
-const url = process.env.SUPABASE_URL?.trim();
-const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-
 export const supabase =
-  url && serviceKey
-    ? createClient(url, serviceKey, { auth: { persistSession: false } })
+  env.supabaseUrl && env.supabaseServiceRoleKey
+    ? createClient(env.supabaseUrl, env.supabaseServiceRoleKey, {
+        auth: { persistSession: false },
+      })
     : null;

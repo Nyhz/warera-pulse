@@ -5,9 +5,9 @@ import { POLL } from "./config";
 
 /**
  * Normalize the raw tradingOrder.getTopOrders payload. This is the one client
- * read that hits the gateway through a passthrough proxy (not our trimmed
- * routes), so it's the only place we still guard the external shape — done with
- * plain checks rather than pulling Zod into the client bundle.
+ * read that hits the gateway through the whitelisted /api/wr proxy (not our
+ * trimmed routes), so it's the only place we still guard the external shape —
+ * done with plain checks rather than pulling Zod into the client bundle.
  */
 function asOrders(v: unknown): TopOrders["buyOrders"] {
   if (!Array.isArray(v)) return [];

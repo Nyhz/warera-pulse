@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import type { Battle, Country, Prices, RankingEntry, WrEvent } from "./types";
+import type { Battle, Country, Prices, RankingEntry, SnapshotPayload, WrEvent } from "./types";
 import { ECONOMY_ITEMS } from "@/lib/catalog";
 import type { Item } from "@/lib/types";
 import { useHistory } from "@/lib/store/history";
@@ -13,14 +13,6 @@ import { toHotNations, type HotNation } from "@/lib/domain/nations";
 // Re-exported so panels can keep importing view types from the snapshot module.
 export type { LiveBattle, LiveBattleSide } from "@/lib/domain/battles";
 export type { HotNation } from "@/lib/domain/nations";
-
-type RawSnapshot = {
-  prices: Record<string, number> | null;
-  battles: unknown;
-  events: unknown;
-  ranking: unknown;
-  wage: unknown;
-};
 
 type WageRange = { min: number; max: number; average: number };
 
@@ -46,9 +38,9 @@ type ParsedSnapshot = {
 function useSnapshot() {
   return useQuery({
     queryKey: ["snapshot"],
-    queryFn: async (): Promise<RawSnapshot> => {
+    queryFn: async (): Promise<SnapshotPayload> => {
       const res = await fetch("/api/snapshot");
-      const json = (await res.json()) as RawSnapshot;
+      const json = (await res.json()) as SnapshotPayload;
       if (json.prices) useHistory.getState().push(json.prices);
       return json;
     },

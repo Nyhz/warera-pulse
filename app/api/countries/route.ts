@@ -1,5 +1,6 @@
 import { gatewayQuery } from "@/lib/gateway";
 import { num } from "@/lib/util/format";
+import type { Country } from "@/lib/api/types";
 
 /**
  * Countries trimmed to the fields the UI uses. The raw country.getAllCountries
@@ -12,21 +13,11 @@ import { num } from "@/lib/util/format";
  */
 const REVALIDATE = 1800;
 
-export type CountryLite = {
-  _id: string;
-  name: string;
-  code: string;
-  productionBonus: number;
-  specializedItem: string | null;
-  incomeTax: number;
-  marketTax: number;
-  development: number;
-};
-
 export async function GET() {
   const raw = await gatewayQuery<unknown>("country.getAllCountries", undefined, REVALIDATE);
   const arr = Array.isArray(raw) ? raw : raw ? Object.values(raw as object) : [];
-  const out: CountryLite[] = [];
+  // Wire contract shared with the client hook (useCountries) — lib/api/types.ts.
+  const out: Country[] = [];
   for (const c of arr) {
     const o = c as {
       _id?: unknown;

@@ -1,13 +1,28 @@
 /**
- * Shapes of the WarEra API responses the client reads. These are plain TS
- * types, not runtime schemas: the data either comes from our own server routes
- * (which already trim/normalize it — see /api/snapshot, /api/countries, …) or
- * is normalized at the one external edge (`useTopOrders`). Runtime validation
- * lives server-side; the client trusts the shapes it controls.
+ * Wire contracts — the shapes our own /api routes return, shared by the route
+ * handlers (producers) and the client hooks (consumers) so they can't drift.
+ * These are plain TS types, not runtime schemas: the data either comes from
+ * our own server routes (which already trim/normalize it — see /api/snapshot,
+ * /api/countries, …) or is normalized at the one external edge
+ * (`useTopOrders`). Runtime validation lives server-side; the client trusts
+ * the shapes it controls. UI view types live in lib/types.
  */
 
 /** itemTrading.getPrices → { [itemCode]: price }. */
 export type Prices = Record<string, number>;
+
+/**
+ * GET /api/snapshot — the whole live dashboard in one payload. Fields are
+ * trimmed/leaned server-side and `null` when that proc errored upstream with
+ * no last-good value to fall back to.
+ */
+export type SnapshotPayload = {
+  prices: Record<string, number> | null;
+  battles: unknown;
+  events: unknown;
+  ranking: unknown;
+  wage: unknown;
+};
 
 /** country.getAllCountries → id/name/code + production-bonus inputs. */
 export type Country = {
