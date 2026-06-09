@@ -4,10 +4,13 @@
  * the header builder are the single source of truth for the upstream — every
  * route imports them rather than re-declaring the four lines.
  */
+import { env } from "@/lib/env";
+import { logError, logWarn } from "@/lib/log";
+
 export const GATEWAY = "https://gateway.warerastats.io/trpc";
 export const API2 = "https://api2.warera.io/trpc";
-export const KEY = process.env.WARERA_API_KEY?.trim() || undefined;
-export const BASE = process.env.WARERA_API_BASE?.trim() || (KEY ? GATEWAY : API2);
+export const KEY = env.wareraApiKey;
+export const BASE = env.wareraApiBase || (KEY ? GATEWAY : API2);
 
 /** Request headers for a given base — attaches the API key only to the gateway. */
 export function gatewayHeaders(base: string = BASE): Record<string, string> {
@@ -77,15 +80,18 @@ export async function gatewayQuery<T = unknown>(
         return data;
       }
     }
-  } catch {
-    // fall through
+  } catch (err) {
+    logError(`gateway:${proc}`, err);
   }
 
   // Cached/transient error. Prefer the last good value; if we have none, the
   // shared Data Cache may be holding a stale error — bootstrap with one fresh,
   // uncached fetch so a recovered gateway isn't masked for the whole TTL.
   const cached = lastGood.get(key) as T | undefined;
-  if (cached != null) return cached;
+  if (cached != null) {
+    logWarn(`gateway:${proc}`, "upstream errored — serving last good value");
+    return cached;
+  }
   try {
     const res = await fetch(url, { headers, cache: "no-store" });
     if (res.ok) {
@@ -96,8 +102,9 @@ export async function gatewayQuery<T = unknown>(
         return data;
       }
     }
-  } catch {
-    // fall through
+  } catch (err) {
+    logError(`gateway:${proc}:bootstrap`, err);
   }
+  logError(`gateway:${proc}`, "no data and no fallback — returning null");
   return null;
 }

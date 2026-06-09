@@ -1,4 +1,5 @@
 import { gatewayQuery } from "@/lib/gateway";
+import type { RegionInfo } from "@/lib/api/types";
 
 /**
  * Regions trimmed to `{ [id]: { name, countryCode, countryId } }`. The raw
@@ -18,14 +19,13 @@ function regionDisplay(code?: string, name?: string | null): string {
   return rest.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 }
 
-type RegionInfo = { name: string; countryCode: string; countryId: string | null };
-
 export async function GET() {
   const raw = await gatewayQuery<Record<string, unknown>>(
     "region.getRegionsObject",
     undefined,
     REVALIDATE,
   );
+  // Wire contract shared with the client hook (useRegions) — lib/api/types.ts.
   const out: Record<string, RegionInfo> = {};
   for (const v of Object.values(raw ?? {})) {
     const o = v as {

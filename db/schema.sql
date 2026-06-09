@@ -21,14 +21,23 @@ create index if not exists price_history_code_ts_idx
 create index if not exists price_history_ts_idx
   on price_history (ts);
 
+-- Idempotent ingest: /api/ingest upserts on (item_code, ts), so a double-fired
+-- cron can't write duplicate samples. Dedupe any existing duplicates first so
+-- the unique index can build on tables populated before this migration.
+delete from price_history a
+  using price_history b
+  where a.id > b.id and a.item_code = b.item_code and a.ts = b.ts;
+create unique index if not exists price_history_code_ts_uniq
+  on price_history (item_code, ts);
+
 -- Lock down public (anon/authenticated) access. The app only ever touches this
 -- table server-side with the service_role key, which bypasses RLS — so ingest
 -- and reads keep working with zero policies.
 alter table price_history enable row level security;
 
--- Optional housekeeping: drop rows older than 30 days to stay tiny.
--- Schedule via Supabase cron (pg_cron) or run manually:
---   delete from price_history where ts < now() - interval '30 days';
+-- Retention is enforced by the app: /api/ingest prunes rows older than 30 days
+-- (RETENTION_DAYS) after each successful run, so the table stays bounded
+-- (~21 items × ~144 samples/day × 30 days ≈ 90k rows).
 
 -- ---------------------------------------------------------------------------
 -- Aggregation done in Postgres (instead of pulling thousands of raw rows into

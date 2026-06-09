@@ -2,6 +2,7 @@ import { unstable_cache } from "next/cache";
 import { supabase } from "@/lib/supabase";
 import type { DaySpark } from "@/lib/types";
 import { cacheHeaders } from "@/lib/gateway";
+import { logWarn } from "@/lib/log";
 
 /**
  * Last-24h trend for ALL 21 items in one query: hourly close points (for the
@@ -36,6 +37,7 @@ const getSparks = unstable_cache(
     }
 
     // Fallback (function not yet migrated): pull rows and group in JS.
+    logWarn("spark", `price_sparks rpc unavailable (${rpc.error?.message}) — JS fallback`);
     const { data, error } = await supabase
       .from("price_history")
       .select("item_code, ts, price")

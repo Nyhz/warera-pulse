@@ -1,6 +1,8 @@
 import type { NextRequest } from "next/server";
 import { num } from "@/lib/util/format";
 import { BASE, gatewayBatch, gatewayHeaders } from "@/lib/gateway";
+import { logError } from "@/lib/log";
+import type { Citizen } from "@/lib/api/citizen";
 
 /**
  * Per-citizen economic snapshot for the Citizen dashboard.
@@ -30,7 +32,10 @@ const REVALIDATE = 30;
 async function query<T>(proc: string, input: unknown): Promise<T | null> {
   const url = `${BASE}/${proc}?input=${encodeURIComponent(JSON.stringify(input))}`;
   const res = await fetch(url, { headers: gatewayHeaders(BASE), next: { revalidate: REVALIDATE } });
-  if (!res.ok) return null;
+  if (!res.ok) {
+    logError(`user:${proc}`, `upstream ${res.status}`);
+    return null;
+  }
   const json = (await res.json()) as { result?: { data?: T } };
   return json.result?.data ?? null;
 }
@@ -42,7 +47,8 @@ async function fetchCompanies(ids: string[]): Promise<RawCompany[]> {
   let arr: unknown[];
   try {
     arr = await gatewayBatch(entries, REVALIDATE);
-  } catch {
+  } catch (err) {
+    logError("user:company.getById", err);
     return [];
   }
   return arr
@@ -118,7 +124,8 @@ export async function GET(
   const companies = await fetchCompanies(ids);
 
   const w = user.stats?.wealth ?? {};
-  const payload = {
+  // Typed against the client's wire contract so producer and consumer can't drift.
+  const payload: Citizen = {
     user: {
       id: user._id,
       username: user.username ?? "Unknown",

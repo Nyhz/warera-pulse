@@ -196,6 +196,7 @@ export function PriceChart({ className = "" }: { className?: string }) {
                 decimals={decimals}
                 showSMA={showSMA}
                 showEMA={showEMA}
+                fitKey={`${item?.symbol ?? ""}:${tf}`}
               />
             )}
           </div>

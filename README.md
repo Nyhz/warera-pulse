@@ -69,7 +69,9 @@ cron-job.org ──10min──▶  /api/ingest  ──▶  Supabase  ──▶  
 - **`/api/snapshot`** — the whole live UI in one batched gateway call (prices, battles, events,
   ranking, wages). Validated **once per poll** and read by every panel via `useSnapshot`.
 - **Server proxy** keeps the API key server-side, caches via the shared **Next Data Cache**
-  (stale-while-revalidate), and trims payloads before they reach the browser.
+  (stale-while-revalidate), and trims payloads before they reach the browser. The generic
+  `/api/wr` proxy is **whitelisted** (validated procs + canonical inputs) so it can't be used
+  to burn the gateway quota or stuff the cache.
 - **Price history** is the only persisted data: ingested every ~10 min into Supabase and
   bucketed into candles **in Postgres** (`price_candles` / `price_sparks`), with a JS fallback.
 - **Polling cadence** (10 s) is kept in lockstep with the server cache TTL, and pauses on hidden tabs.
@@ -77,10 +79,10 @@ cron-job.org ──10min──▶  /api/ingest  ──▶  Supabase  ──▶  
 ```
 lib/
 ├─ api/          snapshot · reference · history · citizen · market · types · config · client
-├─ domain/       indicators (SMA/EMA) · battles · nations
+├─ domain/       indicators (SMA/EMA) · battles · nations · citizen
 ├─ util/         format · ohlc · country
 ├─ store/        history (session prices) · ui (selected symbol)
-├─ catalog · gateway · supabase · site
+├─ catalog · gateway · supabase · site · env · log
 components/      dashboard/ · citizen/ · economy/ · ui/
 app/             page (markets) · economy · citizen · api/*
 db/schema.sql    price_history table, indexes + aggregation functions

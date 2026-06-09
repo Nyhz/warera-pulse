@@ -40,12 +40,17 @@ export function Chart({
   decimals,
   showSMA,
   showEMA,
+  fitKey,
 }: {
   candles: Candle[];
   livePrice: number;
   decimals: number;
   showSMA: boolean;
   showEMA: boolean;
+  /** Identifies the data series (symbol + timeframe). When it changes, the
+   * view re-fits to the new content; while it's stable, periodic candle
+   * refetches must NOT reset the user's zoom/pan. */
+  fitKey: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const legendRef = useRef<HTMLDivElement>(null);
@@ -59,6 +64,9 @@ export function Chart({
   useEffect(() => {
     candlesRef.current = candles;
   }, [candles]);
+  // The fitKey whose content the view was last fitted to. Reset on a chart
+  // rebuild (fresh chart has no view yet) so the DATA effect fits again.
+  const fittedKeyRef = useRef<string | null>(null);
 
   // STRUCTURE: build the chart + series. Rebuilds ONLY on structural changes
   // (price precision or which MA lines exist) — never on a candle-data tick.
@@ -129,6 +137,8 @@ export function Chart({
       );
     });
 
+    fittedKeyRef.current = null;
+
     return () => {
       chart.remove();
       chartRef.current = null;
@@ -157,7 +167,13 @@ export function Chart({
     const closes = candles.map((c) => c.close);
     smaRef.current?.setData(maLineData(candles, sma(closes, SMA_PERIOD)));
     emaRef.current?.setData(maLineData(candles, ema(closes, EMA_PERIOD)));
-    chartRef.current?.timeScale().fitContent();
+    // Fit only when showing a NEW series (symbol/timeframe change or fresh
+    // chart) — refitting on every periodic refetch would reset the user's
+    // zoom/pan, which this component promises to preserve.
+    if (fittedKeyRef.current !== fitKey) {
+      chartRef.current?.timeScale().fitContent();
+      fittedKeyRef.current = fitKey;
+    }
 
     const last = candles[candles.length - 1];
     if (legendRef.current && last) {
@@ -169,7 +185,7 @@ export function Chart({
         `<span class="text-faint">L</span> ${fmt(last.low)}  ` +
         `<span class="text-faint">C</span> <span class="${cu ? "text-up" : "text-down"}">${fmt(last.close)}</span>`;
     }
-  }, [candles, decimals, showSMA, showEMA]);
+  }, [candles, decimals, showSMA, showEMA, fitKey]);
 
   // Live tick: update only the last (forming) bar — no rebuild, view preserved.
   useEffect(() => {
