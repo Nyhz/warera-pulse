@@ -19,6 +19,10 @@
   <img src="https://img.shields.io/badge/Supabase-Postgres-3ecf8e?style=flat-square&logo=supabase&logoColor=white" alt="Supabase" />
 </p>
 
+<p align="center">
+  <img src="public/preview/markets.png" alt="WarEra Pulse — Markets terminal: live ticker, order-book ladder, hot nations, conflicts and global feed" width="100%" />
+</p>
+
 ---
 
 ## ✦ What it is
@@ -46,6 +50,20 @@ Highlights under the hood:
 - ⚡ **Edge-cached proxy**: thousands of users still hit the game gateway at most once per cache window.
 - 📈 **Self-hosted price history** — the game has no OHLC endpoint, so candles are reconstructed from ingested samples.
 - 😴 **Polling pauses** when the tab is hidden, so idle tabs cost nothing.
+
+## ✦ Preview
+
+**`/economy`** — refining-margin calculator and the nations economy table:
+
+<p align="center">
+  <img src="public/preview/economy.png" alt="WarEra Pulse — Economy page: per-item refining margins and nations ranked by production bonus" width="100%" />
+</p>
+
+**`/citizen`** — per-player economic dashboard: net-worth breakdown, economy skills and the owned-companies table with net income/day, payback and est. value:
+
+<p align="center">
+  <img src="public/preview/citizen.png" alt="WarEra Pulse — Citizen dashboard: net worth, snapshot, economy skills and owned companies" width="100%" />
+</p>
 
 ## ✦ Tech stack
 
