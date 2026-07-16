@@ -58,14 +58,14 @@ function useSnapshot() {
   });
 }
 
-/** Current prices for all 21 resources (derived from the snapshot). */
+/** Current prices for all 23 resources (derived from the snapshot). */
 export function useItemPrices() {
   const q = useSnapshot();
   return { data: q.data?.prices, isError: q.isError, isLoading: q.isLoading };
 }
 
 /**
- * The 21 economy resources as UI `Item`s: live price (10s snapshot) + 24h
+ * The 23 economy resources as UI `Item`s: live price (10s snapshot) + 24h
  * sparkline and change from the ingested DB. The live price is appended as the
  * sparkline's last point so its tip and the % change stay live every 10s.
  */

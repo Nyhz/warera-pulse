@@ -9,7 +9,7 @@ import { logError, logWarn } from "@/lib/log";
 /**
  * Price-history ingestion. Called on a schedule (cron-job.org, ~every 10min)
  * with `Authorization: Bearer <INGEST_SECRET>` (header only — a query-param
- * secret would leak into access logs). Pulls the current prices for the 21
+ * secret would leak into access logs). Pulls the current prices for the 23
  * resources from the gateway and appends one row per item to Supabase.
  *
  * Any failure returns a non-200 so the cron service's failure alerting fires —

@@ -19,6 +19,7 @@ const CATEGORY_COLOR: Record<string, string> = {
   petroleum: "#6b7888",
   lead: "#6b7888",
   coca: "#6b7888",
+  wood: "#6b7888",
   grain: "#6b7888",
   livestock: "#6b7888",
   fish: "#6b7888",
@@ -26,6 +27,7 @@ const CATEGORY_COLOR: Record<string, string> = {
   concrete: "#3fb950",
   steel: "#3fb950",
   oil: "#3fb950",
+  paper: "#3fb950",
   bread: "#3fb950",
   lightAmmo: "#3fb950",
   // scraps, steak, ammo — blue
