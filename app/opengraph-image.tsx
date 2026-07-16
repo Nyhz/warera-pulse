@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { ECONOMY_ITEMS } from "@/lib/catalog";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 
 export const alt = `${SITE_NAME} — ${SITE_TAGLINE}`;
@@ -76,7 +77,7 @@ export default function OgImage() {
         >
           <div style={{ display: "flex", gap: 28 }}>
             <span style={{ color: ACCENT }}>● LIVE</span>
-            <span>21 resources</span>
+            <span>{ECONOMY_ITEMS.length} resources</span>
             <span>OHLC charts</span>
             <span>active conflicts</span>
           </div>

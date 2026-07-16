@@ -40,7 +40,7 @@ public [warerastats.io](https://warerastats.io) gateway.
 
 | Page | What you get |
 |------|--------------|
-| **`/` — Markets** | Live ticker for all 21 resources · markets rail (economy + military tabs) · candle chart with **SMA/EMA**, week/month timeframes and a live forming bar · order-book ladder with spread + buy/sell pressure · **Hot Conflicts**, **Hot Nations**, **Global Feed** (with per-country filter) and **Market Trades** |
+| **`/` — Markets** | Live ticker for all 23 resources · markets rail (economy + military tabs) · candle chart with **SMA/EMA**, week/month timeframes and a live forming bar · order-book ladder with spread + buy/sell pressure · **Hot Conflicts**, **Hot Nations**, **Global Feed** (with per-country filter) and **Market Trades** |
 | **`/economy`** | **Refining-margin calculator** (margin per production point, buy-inputs vs. full-chain) · **Nations economy** table ranked by production bonus, development or income tax |
 | **`/citizen`** | Per-player economic dashboard: identity + avatar · **net-worth breakdown** · economy skills · owned-companies table with production, levels, estimated value, **net income/day**, **payback** and a **wage-vs-market** badge |
 

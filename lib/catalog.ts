@@ -1,13 +1,13 @@
 /**
  * Real WarEra item catalog, discovered from api2.warera.io.
- * Economy = the 21 tradeable resources (itemTrading.getPrices).
+ * Economy = the 23 tradeable resources (itemTrading.getPrices).
  * Military = equipment queried per-code via gameStat.getEquipmentAvgByCode
  * (equipment has no order book, so we track average quality, not price).
  */
 
 export type EconItem = { code: string; name: string };
 
-/** The fixed 21 tradeable resources, ordered raws → refined → agri/food → military → cases. */
+/** The fixed 23 tradeable resources, ordered raws → refined → agri/food → military → cases. */
 export const ECONOMY_ITEMS: EconItem[] = [
   { code: "scraps", name: "Scraps" },
   { code: "limestone", name: "Limestone" },
@@ -15,9 +15,11 @@ export const ECONOMY_ITEMS: EconItem[] = [
   { code: "petroleum", name: "Petroleum" },
   { code: "lead", name: "Lead" },
   { code: "coca", name: "Coca" },
+  { code: "wood", name: "Wood" },
   { code: "concrete", name: "Concrete" },
   { code: "steel", name: "Steel" },
   { code: "oil", name: "Oil" },
+  { code: "paper", name: "Paper" },
   { code: "grain", name: "Grain" },
   { code: "livestock", name: "Livestock" },
   { code: "fish", name: "Fish" },
@@ -55,12 +57,14 @@ export const RAW_POINTS: Record<string, number> = {
   lead: 1,
   coca: 1,
   petroleum: 1,
+  wood: 1,
   livestock: 20,
   fish: 40,
 };
 
 export const RECIPES: { code: string; needs: Record<string, number>; points: number }[] = [
   { code: "oil", needs: { petroleum: 1 }, points: 1 },
+  { code: "paper", needs: { wood: 1 }, points: 1 },
   { code: "concrete", needs: { limestone: 10 }, points: 10 },
   { code: "steel", needs: { iron: 10 }, points: 10 },
   { code: "bread", needs: { grain: 10 }, points: 10 },
